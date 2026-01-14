@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobBid – Car Detailer Flow</title>
+
+<style>
+  body{
+    margin:0;
+    background:#f3f4f6;
+    font-family:-apple-system,BlinkMacSystemFont,Inter,Segoe UI,Roboto,Arial,sans-serif;
+    display:flex;
+    justify-content:center;
+    padding:24px;
+  }
+
+  .phone{
+    width:360px;
+    background:#fff;
+    border-radius:26px;
+    box-shadow:0 25px 60px rgba(0,0,0,.15);
+    overflow:hidden;
+    border:1px solid #e5e7eb;
+  }
+
+  .header{
+    padding:14px 16px;
+    font-weight:800;
+    font-size:14px;
+    background:#111827;
+    color:#fff;
+  }
+
+  .content{
+    padding:16px;
+    display:grid;
+    gap:14px;
+  }
+
+  .request{
+    background:#f9fafb;
+    border-radius:14px;
+    padding:12px;
+    border:1px solid #e5e7eb;
+  }
+
+  .request .title{
+    font-weight:800;
+    font-size:13px;
+    margin-bottom:6px;
+  }
+
+  .request .text{
+    font-size:13px;
+    color:#374151;
+    line-height:1.4;
+  }
+
+  .bid{
+    background:#eff6ff;
+    border-radius:14px;
+    padding:12px;
+    font-size:13px;
+    border:1px solid #dbeafe;
+  }
+
+  .bid strong{
+    color:#1d4ed8;
+  }
+
+  .footer{
+    padding:14px;
+    text-align:center;
+    font-size:12px;
+    color:#6b7280;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="phone">
+
+  <div class="header">
+    New Car Detail Request
+  </div>
+
+  <div class="content">
+
+    <!-- REQUEST -->
+    <div class="request">
+      <div class="title">📍 Reno, NV · Today</div>
+      <div class="text">
+        Sedan interior + exterior wash.<br>
+        Driveway detail preferred.<br>
+        Hoping for someone nearby.
+      </div>
+    </div>
+
+    <!-- BIDS -->
+    <div class="bid">
+      <strong>$120</strong> — Already in the area, can start in 45 mins.
+    </div>
+
+    <div class="bid">
+      <strong>$95</strong> — Mobile setup, supplies included.
+    </div>
+
+    <div class="bid">
+      <strong>$135</strong> — Full interior + wax, available tomorrow AM.
+    </div>
+
+  </div>
+
+  <div class="footer">
+    You send your price. Customer chooses.
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cleaner Profile – Emily R.</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: #fafafa;
+    display: flex;
+    justify-content: center;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 480px;
+    padding: 18px;
+  }
+
+  .back {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 10px;
+    display: inline-block;
+    cursor: pointer;
+  }
+
+  .profile-header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .profile-header img {
+    width: 120px;
+    height: 120px;
+    border-radius: 999px;
+    object-fit: cover;
+    border: 3px solid #eee;
+  }
+
+  .name {
+    margin-top: 10px;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .rating {
+    font-size: 15px;
+    color: #444;
+    margin-top: 4px;
+  }
+
+  .bio-box, .review-box {
+    background: white;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid #e5e5e5;
+    margin-bottom: 16px;
+  }
+
+  .bio-title, .review-title, .photos-title {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .photos-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .photos-grid img {
+    width: 100%;
+    border-radius: 12px;
+    object-fit: cover;
+    height: 130px;
+  }
+</style>
+
+</head>
+<body>
+
+<div class="app">
+
+<div class="back" onclick="history.back()">← Back to bids</div>
+
+<div class="profile-header">
+  <img src="https://i.imgur.com/0nMj5N1.png">
+  <div class="name">Emily R.</div>
+  <div class="rating">⭐ 4.9 · 42 jobs · 98% reliability</div>
+</div>
+
+<div class="bio-box">
+  <div class="bio-title">About Emily</div>
+  <p>
+    Tahoe local cleaner with 3+ years of short-term rental experience.  
+    Known for fast checkouts, attention to detail, and consistent results.  
+    Comfortable with same-day turnovers and deep cleans.
+  </p>
+</div>
+
+<div class="review-box">
+  <div class="review-title">Reviews</div>
+  <p>“Always reliable. Emily has cleaned our cabin 10+ times — fantastic work.” — Host A</p>
+  <p>“Great communicator and very fast.” — Host B</p>
+  <p>“Guests always compliment the cleanliness.” — Host C</p>
+</div>
+
+<div class="photos-title">Before & After Work</div>
+<div class="photos-grid">
+  <img src="https://i.imgur.com/Jt0SXYu.png">
+  <img src="https://i.imgur.com/EXiGOxb.png">
+  <img src="https://i.imgur.com/g1WIRis.jpeg">
+  <img src="https://i.imgur.com/Jt0SXYu.png">
+</div>
+
+</div>
+
+</body>
+</html>

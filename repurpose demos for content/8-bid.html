@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Place a Bid – Demo System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  body { font-family: system-ui; padding: 20px; background: #fafafa; }
+  .card { background:#fff; padding:18px; border-radius:12px; 
+          max-width:420px; margin:auto; border:1px solid #e5e5e5; }
+  label { font-size:14px; font-weight:600; display:block; margin-bottom:4px; }
+  input, textarea { width:100%; padding:10px; border-radius:10px; 
+                    border:1px solid #ccc; margin-bottom:12px; font-size:14px; }
+  button { width:100%; padding:12px; border-radius:10px; border:none;
+           background:#ff385c; color:white; font-size:15px; font-weight:700; cursor:pointer; }
+  .note { font-size:12px; color:#555; margin-top:10px; text-align:center; }
+</style>
+
+</head>
+<body>
+
+<div class="card">
+  <h2>Place Your Bid</h2>
+
+  <label>Your Name</label>
+  <input id="name" type="text" placeholder="Your name…">
+
+  <label>Your Bid Amount ($)</label>
+  <input id="bid" type="number" placeholder="Enter your price…">
+
+  <label>Notes (optional)</label>
+  <textarea id="note" placeholder="Any details…"></textarea>
+
+  <button onclick="sendBid()">Submit Bid</button>
+
+  <div class="note">
+    If your phone can't send SMS links, email <b>hello@ilovemyaudience.com</b>
+    with your name + offer.
+  </div>
+</div>
+
+
+<script>
+// % Surcharge YOU take — editable
+const SURCHARGE_PERCENT = 22; // Change this to whatever % you want
+
+function sendBid() {
+  let name = document.getElementById("name").value.trim();
+  let bid = parseFloat(document.getElementById("bid").value);
+  let note = document.getElementById("note").value.trim();
+
+  if (!name || !bid) {
+    alert("Please enter your name and your bid amount.");
+    return;
+  }
+
+  // Apply your surcharge
+  let adjustedPrice = Math.round(bid * (1 + SURCHARGE_PERCENT / 100));
+
+  // Owner SMS message
+  let smsBody = 
+`New Bid Submitted
+
+Name: ${name}
+Cleaner Bid: $${bid}
+Adjusted Price to Owner: $${adjustedPrice}
+Notes: ${note || "None"}`;
+
+  let encodedBody = encodeURIComponent(smsBody);
+
+  // Replace with the owner's phone #
+  let ownerNumber = "+17754536025";
+
+  // Open SMS app
+  window.location.href = `sms:${ownerNumber}?&body=${encodedBody}`;
+}
+</script>
+
+</body>
+</html>

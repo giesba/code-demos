@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JobBid – Nail Service Request</title>
+
+<style>
+  body{
+    margin:0;
+    background:#0b0b0b;
+    font-family:-apple-system,BlinkMacSystemFont,Inter,Segoe UI,Roboto,Arial,sans-serif;
+    color:#fff;
+    display:flex;
+    justify-content:center;
+  }
+
+  .app{
+    width:100%;
+    max-width:420px;
+    padding:18px;
+  }
+
+  /* REQUEST */
+  .request{
+    background:#161616;
+    border-radius:18px;
+    padding:14px;
+    display:flex;
+    gap:12px;
+    align-items:center;
+    margin-bottom:22px;
+    border:1px solid rgba(255,255,255,.08);
+  }
+
+  .request img{
+    width:56px;
+    height:56px;
+    border-radius:14px;
+    object-fit:cover;
+  }
+
+  .request-text{
+    font-size:14.5px;
+    line-height:1.45;
+  }
+
+  .request-text .meta{
+    opacity:.7;
+    font-size:12px;
+    margin-bottom:2px;
+  }
+
+  /* GRID */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:14px;
+  }
+
+  .card{
+    position:relative;
+    aspect-ratio:1/1;
+    border-radius:18px;
+    overflow:hidden;
+    background:#111;
+    border:1px solid rgba(255,255,255,.08);
+  }
+
+  .card img.bg{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+  }
+
+  .profile{
+    position:absolute;
+    bottom:10px;
+    left:10px;
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    object-fit:cover;
+    border:2px solid #000;
+    background:#222;
+  }
+
+  .bid{
+    position:absolute;
+    bottom:10px;
+    right:10px;
+    background:rgba(0,0,0,.75);
+    padding:6px 10px;
+    border-radius:999px;
+    font-weight:800;
+    font-size:14px;
+    color:#ef4444;
+  }
+
+  .bid.win{
+    color:#4ade80;
+    box-shadow:0 0 0 2px rgba(74,222,128,.25);
+  }
+
+  .label{
+    position:absolute;
+    top:10px;
+    left:10px;
+    background:rgba(0,0,0,.65);
+    padding:5px 9px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:700;
+    opacity:.9;
+  }
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <!-- REQUEST -->
+  <div class="request">
+    <img src="nail-request.webp" alt="requested nails">
+    <div class="request-text">
+      <div class="meta">Request · Friday · 3:30 PM · Phoenix, AZ</div>
+      Need a full set inspired by this photo.  
+      Almond shape, clean design, event tomorrow.
+    </div>
+  </div>
+
+  <!-- BIDS -->
+  <div class="grid">
+
+    <div class="card">
+      <img class="bg" src="nail-option1.webp">
+      <div class="label">Mobile · same day</div>
+      <img class="profile" src="nail-lady1.jpg">
+      <div class="bid">$85</div>
+    </div>
+
+    <div class="card">
+      <img class="bg" src="nail-option2.webp">
+      <div class="label">Home studio</div>
+      <img class="profile" src="nail-lady2.jpg">
+      <div class="bid">$95</div>
+    </div>
+
+    <div class="card">
+      <img class="bg" src="nail-option3.webp">
+      <div class="label">Gel-X specialist</div>
+      <img class="profile" src="nail-lady.jpg">
+      <div class="bid win">$110</div>
+    </div>
+
+    <div class="card">
+      <img class="bg" src="nail-option4.webp">
+      <div class="label">Luxury sets</div>
+      <img class="profile" src="nail-lady3.jpg">
+      <div class="bid">$120</div>
+    </div>
+
+  </div>
+
+</div>
+</body>
+</html>

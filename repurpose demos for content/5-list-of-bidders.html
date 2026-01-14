@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cleaner Bids List</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: #f5f5f5;
+    display: flex;
+    justify-content: center;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 480px;
+    padding: 16px;
+  }
+
+  h1 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+
+  .bid-card {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 12px;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 14px;
+    border: 1px solid #e5e5e5;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  .bid-card img {
+    width: 90px;
+    height: 90px;
+    border-radius: 12px;
+    object-fit: cover;
+  }
+
+  .name {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .bid-amount {
+    font-size: 15px;
+    font-weight: 600;
+    color: #ff385c;
+    margin-bottom: 4px;
+  }
+
+  .comment {
+    font-size: 13px;
+    color: #444;
+    margin-bottom: 6px;
+  }
+
+  .stats {
+    font-size: 12px;
+    color: #666;
+  }
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<h1>Bids received for your home </h1>
+
+<!-- Cleaner 1 — CLICKABLE -->
+<div class="bid-card clickable" onclick="window.location.href='profile-emily.html'">
+  <img src="https://i.imgur.com/0nMj5N1.png">
+  <div>
+    <div class="name">Emily R.</div>
+    <div class="bid-amount">$92 bid</div>
+    <div class="comment">“I cleaned this home 4 times — can take it at 11 AM.”</div>
+    <div class="stats">⭐ 4.9 · 42 jobs · 98% reliability</div>
+  </div>
+</div>
+
+<!-- Cleaner 2 -->
+<div class="bid-card">
+  <img src="https://i.imgur.com/m6pf12e.png">
+  <div>
+    <div class="name">Marissa K.</div>
+    <div class="bid-amount">$100 bid</div>
+    <div class="comment">“Available anytime after 1 PM — fast turnover.”</div>
+    <div class="stats">⭐ 4.8 · 31 jobs · 96% reliability</div>
+  </div>
+</div>
+
+<!-- Cleaner 3 -->
+<div class="bid-card">
+  <img src="https://i.imgur.com/XzRJfi5.png">
+  <div>
+    <div class="name">Sofia P.</div>
+    <div class="bid-amount">$89 bid</div>
+    <div class="comment">“Live nearby; happy to take this last minute.”</div>
+    <div class="stats">⭐ 4.7 · 28 jobs · 95% reliability</div>
+  </div>
+</div>
+
+<!-- Cleaner 4 -->
+<div class="bid-card">
+  <img src="https://i.imgur.com/YJbgTIU.png">
+  <div>
+    <div class="name">Ana L.</div>
+    <div class="bid-amount">$120 bid</div>
+    <div class="comment">“Deep clean specialist. Would love to take it.”</div>
+    <div class="stats">⭐ 4.9 · 54 jobs · 99% reliability</div>
+  </div>
+</div>
+
+<!-- Cleaner 5 -->
+<div class="bid-card">
+  <img src="https://i.imgur.com/xP5endm.png">
+  <div>
+    <div class="name">Kayla M.</div>
+    <div class="bid-amount">$95 bid</div>
+    <div class="comment">“Can be there at 10 AM sharp.”</div>
+    <div class="stats">⭐ 4.7 · 22 jobs · 94% reliability</div>
+  </div>
+</div>
+
+<!-- Cleaner 6 -->
+<div class="bid-card">
+  <img src="https://i.imgur.com/uw6CmJI.png">
+  <div>
+    <div class="name">Julia T.</div>
+    <div class="bid-amount">$105 bid</div>
+    <div class="comment">“Worked with this host before — fast & reliable.”</div>
+    <div class="stats">⭐ 4.8 · 38 jobs · 97% reliability</div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

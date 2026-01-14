@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>JobBid • SMS Overlay</title>
+
+<style>
+:root{
+  --blue:#3b82f6;
+  --grey:rgba(255,255,255,.92);
+}
+
+*{
+  box-sizing:border-box;
+  font-family:-apple-system,BlinkMacSystemFont,Inter,Segoe UI,Roboto,Arial,sans-serif;
+}
+
+html,body{
+  margin:0;
+  height:100%;
+}
+
+/* ===== BACKGROUND IMAGE ===== */
+.stage{
+  min-height:100vh;
+  width:100%;
+  background:
+    linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)),
+    url("car-detailer-06-apron-arms-crossed.webp") center / cover no-repeat;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  padding:20px;
+}
+
+/* ===== MESSAGE STACK ===== */
+.messages{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  max-width:520px;
+}
+
+/* ===== MESSAGE BUBBLES ===== */
+.bubble{
+  padding:14px 16px;
+  border-radius:18px;
+  font-size:16px;
+  line-height:1.35;
+  white-space:pre-line;
+  opacity:0;
+  transform:translateY(14px);
+  transition:.5s cubic-bezier(.22,.61,.36,1);
+}
+
+.bubble.show{
+  opacity:1;
+  transform:none;
+}
+
+/* Grey incoming */
+.bubble.in{
+  background:var(--grey);
+  color:#111;
+  align-self:flex-start;
+}
+
+/* Blue outgoing */
+.bubble.out{
+  background:linear-gradient(135deg,#3b82f6,#60a5fa);
+  color:#fff;
+  align-self:flex-end;
+}
+
+/* From JobBid tag */
+.from{
+  display:block;
+  font-size:12px;
+  font-weight:700;
+  opacity:.65;
+  margin-bottom:6px;
+}
+
+/* ===== CAPTION ===== */
+.caption{
+  margin-top:22px;
+  max-width:680px;
+  font-size:18px;
+  font-weight:600;
+  color:#ffffff;
+  line-height:1.35;
+  opacity:.95;
+}
+</style>
+</head>
+
+<body>
+
+<div class="stage">
+
+  <div class="messages">
+
+    <!-- Incoming -->
+    <div class="bubble in" id="msg1">
+      <span class="from">From JobBid</span>
+New request ✨
+
+Need: Full set nails (almond)
+When: Tomorrow after 4pm
+Where: Reno, NV
+
+Reply with your price + availability.
+    </div>
+
+    <!-- Outgoing -->
+    <div class="bubble out" id="msg2">
+$95
+I can do 6:15pm today.
+Mobile or in-studio works.
+    </div>
+
+  </div>
+
+  <!-- Caption -->
+  <div class="caption" id="caption">
+POV: you’re a service provider and a real local request hits your phone.
+You reply with a price — the client chooses.
+  </div>
+
+</div>
+
+<script>
+  // Animate messages
+  setTimeout(()=>document.getElementById("msg1").classList.add("show"), 400);
+  setTimeout(()=>document.getElementById("msg2").classList.add("show"), 1800);
+</script>
+
+</body>
+</html>

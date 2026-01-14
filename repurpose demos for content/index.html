@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo Index</title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #f8f8f8;
+    padding: 16px;
+  }
+
+  h1 {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 22px;
+  }
+
+  /* GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  @media (min-width: 900px) {
+    .grid {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+
+  /* CARD */
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    overflow: hidden;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  }
+
+  .card a {
+    text-decoration: none;
+    color: #333;
+    display: block;
+  }
+
+  /* THUMB */
+  .thumb {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #eaeaea;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: #999;
+  }
+
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* LABEL */
+  .label {
+    padding: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>Demo Files</h1>
+
+<div class="grid">
+
+  <!-- TEMPLATE CARD -->
+  <!--
+  <div class="card">
+    <a href="file.html">
+      <div class="thumb">
+        <img src="thumb-file.jpg" alt="">
+      </div>
+      <div class="label">Demo Name</div>
+    </a>
+  </div>
+  -->
+
+  <div class="card">
+    <a href="1-nail-intro.html">
+      <div class="thumb"><img src="thumb-nail-intro.jpg" alt=""></div>
+      <div class="label">1. url page intro simple SMS </div>
+    </a>
+  </div>
+
+  <div class="card">
+    <a href="2-cleaner-text-demo.html">
+      <div class="thumb"><img src="thumb-cleaner-text-demo.jpg" alt=""></div>
+      <div class="label">2. text animation, request, "reply 1 2 or 3 to pick bid", </div>
+    </a>
+  </div>
+
+  <div class="card">
+    <a href="3-nail-bid.html">
+      <div class="thumb"><img src="thumb-nail-bid.jpg" alt=""></div>
+      <div class="label">3. 1 request, 4 bids w pictures, description and profile image </div>
+    </a>
+  </div>
+
+  <div class="card">
+    <a href="4-jobs-in-cities-flashing.html">
+      <div class="thumb"><img src="thumb-jobs-in-cities-flashing.jpg" alt=""></div>
+      <div class="label">4. We have jobs-in...-cities-flashing</div>
+    </a>
+  </div>
+
+  <div class="card">
+    <a href="5-list-of-bidders.html">
+      <div class="thumb"><img src="thumb-list-of-bidders.jpg" alt=""></div>
+      <div class="label">5. List of Bidders- name price, profile pic, (7) </div>
+    </a>
+  </div>
+
+  <div class="card">
+    <a href="6-bids-coming-in.html">
+      <div class="thumb"><img src="thumb-bids-coming-in.jpg" alt=""></div>
+      <div class="label">6. one request, bids coming in, simple, rotation of 4  </div>
+    </a>
+  </div>
+
+  <div class="card">
+    <a href="7-many-jobs-tinder-bid.html">
+      <div class="thumb"><img src="thumb-many-jobs-tinder-bid.jpg" alt=""></div>
+      <div class="label">7. Tinder 10 jobs swipe</div>
+    </a>
+  </div>
+
+  <div class="card">
+    <a href="8-bid.html">
+      <div class="thumb"><img src="thumb-bid.jpg" alt=""></div>
+      <div class="label">8. Make a request simple form</div>
+    </a>
+  </div>
+
+  <div class="card">
+    <a href="9-profile-emily.html">
+      <div class="thumb"><img src="thumb-profile-emily.jpg" alt=""></div>
+      <div class="label">9. service proider profile pics of work included</div>
+    </a>
+  </div>
+
+
+  <div class="card">
+    <a href="10-sms-overlay.html">
+      <div class="thumb"><img src="thumb-sms-overlay.jpg" alt=""></div>
+      <div class="label">10. 2 SMS messages and one caption, over image in background </div>
+    </a>
+  </div>
+
+  <div class="card">
+    <a href="11-map-bids-gta.html">
+      <div class="thumb"><img src="map-bids-gta.jpg" alt=""></div>
+      <div class="label">11. map dots pop up jobs cards near bottom </div>
+    </a>
+  </div>
+
+   <div class="card">
+    <a href="12-map-pop-up-gta.html">
+      <div class="thumb"><img src="map-pop-up-gta.jpg" alt=""></div>
+      <div class="label">12. map dots- pop-up-job- middle of screeen- with image  </div>
+    </a>
+  </div>
+
+   <div class="card">
+    <a href="13-text-animation-black.html">
+      <div class="thumb"><img src="text-animation-black.jpg" alt=""></div>
+      <div class="label">13. text animation, request, "reply 1 2 or 3" in black  </div>
+    </a>
+  </div>
+
+   <div class="card">
+    <a href="14-ridebid-didi.html">
+      <div class="thumb"><img src="ridebid-didi.jpg" alt=""></div>
+      <div class="label">14. Ride Bid example UI </div>
+    </a>
+  </div>
+
+<div class="card">
+    <a href="15-tinder-skin-experts.html">
+      <div class="thumb"><img src="tinder-skin-experts.jpg" alt=""></div>
+      <div class="label">15. Tinder profiles of service providers  </div>
+    </a>
+  </div>
+
+  <div class="card">
+    <a href="16-4-templates-overlays.html">
+      <div class="thumb"><img src="16-3-templates-overlays.jpg" alt=""></div>
+      <div class="label">16. UI of driver picking schedule- looking at pre-planned rides </div>
+    </a>
+  </div>
+
+<div class="card">
+    <a href="17-bar-jobbid.html">
+      <div class="thumb"><img src="17-bar-jobbid.jpg" alt=""></div>
+      <div class="label">17. request- 4 bids, one at a time, profile, descripyion, bid  </div>
+    </a>
+  </div>
+
+  
+
+  <!-- ADD MORE USING SAME PATTERN -->
+
+</div>
+
+</body>
+</html>

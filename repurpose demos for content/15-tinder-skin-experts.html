@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trainer Swipe</title>
+
+<style>
+  :root {
+    --accent: #ff5fa2;
+    --accent-soft: #ffe6f1;
+    --ink: #1a1a1a;
+    --muted: #7b7b7b;
+    --card: #ffffff;
+    --bg: #f7f7f7;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    font-family: Inter, system-ui, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 420px;
+    position: relative;
+    height: 100vh;
+    overflow: visible;
+  }
+
+  .card {
+    width: 100%;
+    height: calc(100% - 120px);
+    background: var(--card);
+    border-radius: 24px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: transform .25s ease, opacity .25s ease;
+  }
+
+  .card img,
+  .no-photo {
+    width: 100%;
+    height: 48%;
+    object-fit: cover;
+  }
+
+  .no-photo {
+    background: #e7e7e7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .content {
+    padding: 16px 20px;
+    overflow-y: auto;
+  }
+
+  .name-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .name {
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .distance {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .bid-button {
+    margin-top: 14px;
+    background: #ff385c;
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 14px;
+    font-size: 20px;
+    font-weight: 700;
+    display: inline-block;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(255, 56, 92, 0.35);
+  }
+
+  .bid-price {
+    font-size: 22px;
+  }
+
+  .rating {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .tags, .badges {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag {
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .badge {
+    background: #eef2ff;
+    color: #4f46e5;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .phrases-title {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .phrases {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .buttons {
+    position: absolute;
+    bottom: 24px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-evenly;
+    padding: 0 32px;
+    z-index: 10;
+  }
+
+  .btn {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid #ddd;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 26px;
+    cursor: pointer;
+    transition: transform .2s ease;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+
+  .btn.like {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+</style>
+</head>
+
+<body>
+<div class="shell">
+
+  <div class="buttons">
+    <div class="btn dislike" onclick="swipeLeft()">✕</div>
+    <div class="btn like" onclick="swipeRight()">❤</div>
+  </div>
+
+</div>
+
+<script>
+const cleaners = [
+  // 1) Chaotic Gen-Z girl cleaner (funny)
+  {
+    name: "Trixie C.",
+    photo: "", 
+    distance: "0.8 miles away",
+    bid: "$55",
+    rating: "4.9",
+    badges: ["Speed clean", "Funny energy"],
+    tags: ["“IDK but I’ll fix it”", "Zero judgment", "Organizing chaos"],
+    phrases: [
+      "I clean like I’m late for something.",
+      "If your place is messy, just blame your ‘roommate’ — I won’t judge."
+    ]
+  },
+
+  // 2) Emo alt-boy cleaner (sarcastic but good)
+  {
+    name: "Raven J.",
+    photo: "",
+    distance: "1.3 miles away",
+    bid: "$60",
+    rating: "5.0",
+    badges: ["Deep clean", "Detail obsessed"],
+    tags: ["Alt aesthetic", "Quiet but efficient", "Never misses a spot"],
+    phrases: [
+      "I clean in silence like it’s a therapy session.",
+      "Your bathroom will fear me."
+    ]
+  },
+
+  // 3) Soft-boy plant-loving cleaner
+  {
+    name: "Luca P.",
+    photo: "",
+    distance: "2.4 miles away",
+    bid: "$75",
+    rating: "4.8",
+    badges: ["Eco-friendly", "Gentle energy"],
+    tags: ["Plant dad", "Natural products", "Soft aesthetic"],
+    phrases: [
+      "I talk to your plants while I clean.",
+      "Your space will smell like eucalyptus and stability."
+    ]
+  },
+
+  // 4) Girlboss cleaner (slightly intimidating)
+  {
+    name: "Maddy S.",
+    photo: "",
+    distance: "1.1 miles away",
+    bid: "$40",
+    rating: "4.7",
+    badges: ["Fast turnover", "No-nonsense"],
+    tags: ["Get-it-done energy", "Results fast", "Strong iced coffee vibes"],
+    phrases: [
+      "I’ll have your place spotless before your situationship arrives.",
+      "I clean aggressively — in a good way."
+    ]
+  }
+];
+
+const shell = document.querySelector(".shell");
+
+cleaners.slice().reverse().forEach((c, i) => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.style.zIndex = i + 1;
+
+  const imgHTML = c.photo
+    ? `<img src="${c.photo}" alt="${c.name}">`
+    : `<div class="no-photo">Cleaner Photo</div>`;
+
+  card.innerHTML = `
+    ${imgHTML}
+    <div class="content">
+      <div class="name-row">
+        <div class="name">${c.name}</div>
+        <div class="distance">${c.distance}</div>
+      </div>
+
+      <div class="bid-button">
+        My bid: <span class="bid-price">${c.bid}</span>
+      </div>
+
+      <div class="rating">⭐ ${c.rating}</div>
+
+      <div class="badges">
+        ${c.badges.map(b => `<div class="badge">${b}</div>`).join("")}
+      </div>
+
+      <div class="tags">
+        ${c.tags.map(tag => `<div class="tag">${tag}</div>`).join("")}
+      </div>
+
+      <div class="phrases-title">Why people choose me:</div>
+      <div class="phrases">${c.phrases.join("<br>")}</div>
+    </div>
+  `;
+  
+  shell.appendChild(card);
+});
+
+function swipeLeft() { swipe("left"); }
+function swipeRight() { swipe("right"); }
+
+function swipe(dir) {
+  const card = document.querySelector(".card:last-of-type");
+  if (!card) return;
+  const x = dir === "left" ? "-120%" : "120%";
+  const rot = dir === "left" ? "-10deg" : "10deg";
+  card.style.transform = `translateX(${x}) rotate(${rot})`;
+  card.style.opacity = 0;
+  setTimeout(() => card.remove(), 250);
+}
+</script>
+
+
+</body>
+</html>

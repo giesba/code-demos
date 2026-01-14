@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Live Job Bids — User POV</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  background: #0f172a;
+  font-family: -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif;
+  color: white;
+}
+
+.app {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 20px 20px 100px; /* extra bottom space for button */
+}
+
+.header {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.sub {
+  font-size: 14px;
+  color: #cbd5f5;
+  margin-bottom: 14px;
+}
+
+.request {
+  background: rgba(255,255,255,.08);
+  padding: 12px;
+  border-radius: 14px;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+/* BID CARD */
+.bid {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255,255,255,.10);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 12px;
+  animation: pop .4s ease;
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.info {
+  flex: 1;
+}
+
+.name {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.desc {
+  font-size: 12px;
+  color: #cbd5f5;
+}
+
+.price {
+  font-size: 20px;
+  font-weight: 800;
+  color: #ef4444;
+  margin-left: 12px;
+}
+
+/* FIXED NEXT BUTTON */
+.next-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 14px;
+  background: linear-gradient(to top, rgba(15,23,42,.95), rgba(15,23,42,.75));
+  display: flex;
+  justify-content: center;
+}
+
+button {
+  background: rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.25);
+  color: white;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <div class="header" id="header"></div>
+  <div class="sub" id="sub"></div>
+  <div class="request" id="request"></div>
+
+  <div id="bids"></div>
+</div>
+
+<div class="next-bar">
+  <button onclick="nextScenario()">Next ▶</button>
+</div>
+
+<script>
+const scenarios = [
+{
+  header: "Ride Request",
+  sub: "Downtown → 4.2 miles",
+  request: "Looking for a clean, chill ride.",
+  bids: [
+    ["Alex","Black BMW · 2 min away","$28"],
+    ["Jordan","Tesla Model 3 · Quiet ride","$32"],
+    ["Chris","Audi A4 · Premium interior","$30"]
+  ]
+},
+{
+  header: "Party / Home Help",
+  sub: "Tonight · 3 hours",
+  request: "Need help setting up & cleaning.",
+  bids: [
+    ["Maria","Professional cleaner","$120"],
+    ["Lena","Home organizer","$140"],
+    ["Sofia","Private chef","$180"],
+    ["Ana","Child helper","$95"]
+  ]
+},
+{
+  header: "Ride Request",
+  sub: "Late night",
+  request: "I’m sad and hungry — need a ride to my friend’s house.",
+  bids: [
+    ["Mike","Brings his dog","$25"],
+    ["Chef Leo","Warm meal included","$40"],
+    ["Tony","Clown · Mood boost","$20"]
+  ]
+},
+{
+  header: "Home Support",
+  sub: "Immediate",
+  request: "Need calm intervention help for my daughter.",
+  bids: [
+    ["Rachel","Family therapist","$150"],
+    ["Dana","Youth counselor","$130"],
+    ["Emily","Crisis support","$160"]
+  ]
+},
+{
+  header: "Elder Care",
+  sub: "Weekly · 4 hours",
+  request: "Looking for gentle, reliable care.",
+  bids: [
+    ["Sarah","Senior companion","$110"],
+    ["Mark","Licensed caregiver","$120"],
+    ["Nina","Meal + mobility help","$105"],
+    ["Paul","Overnight experience","$140"],
+    ["Lucy","Memory care trained","$125"]
+  ]
+}
+];
+
+let scene = 0;
+let bidIndex = 0;
+let timer;
+
+function loadScenario() {
+  clearInterval(timer);
+  bidIndex = 0;
+  document.getElementById("bids").innerHTML = "";
+  const s = scenarios[scene];
+  header.textContent = s.header;
+  sub.textContent = s.sub;
+  request.textContent = s.request;
+
+  timer = setInterval(()=>{
+    if(bidIndex >= s.bids.length){
+      clearInterval(timer);
+      return;
+    }
+    const [name, desc, price] = s.bids[bidIndex];
+    addBid(name, desc, price);
+    bidIndex++;
+  }, 1200);
+}
+
+function addBid(name, desc, price){
+  const div = document.createElement("div");
+  div.className = "bid";
+  div.innerHTML = `
+    <div class="info">
+      <div class="name">${name}</div>
+      <div class="desc">${desc}</div>
+    </div>
+    <div class="price">${price}</div>
+  `;
+  document.getElementById("bids").prepend(div);
+}
+
+function nextScenario(){
+  scene = (scene + 1) % scenarios.length;
+  loadScenario();
+}
+
+loadScenario();
+</script>
+</body>
+</html>

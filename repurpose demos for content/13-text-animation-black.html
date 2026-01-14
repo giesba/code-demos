@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>JobBid • How It Works</title>
+
+<!-- Vue 3 -->
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+
+<style>
+/* ================= CORE THEME ================= */
+:root{
+  --bg:#000;
+  --pink:#ff385c;
+  --blue:#1f7aff;
+  --card:#111;
+  --text:#fff;
+  --muted:rgba(255,255,255,.65);
+}
+
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,Inter,Segoe UI,Roboto,Arial,sans-serif}
+html,body{margin:0;background:#000;color:#fff}
+
+/* ================= LAYOUT ================= */
+.stage{
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:16px;
+}
+.phone{
+  width:390px;
+  aspect-ratio:9/16;
+  border-radius:28px;
+  background:#000;
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 30px 90px rgba(0,0,0,.7);
+  overflow:hidden;
+  position:relative;
+}
+
+/* ================= HUD ================= */
+.hud{
+  position:absolute;
+  top:0;left:0;right:0;
+  padding:12px;
+  display:flex;
+  justify-content:space-between;
+  z-index:10;
+}
+.brand{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  padding:6px 12px;
+  border-radius:999px;
+  background:rgba(0,0,0,.5);
+  font-weight:900;
+  font-size:12px;
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--pink)}
+.timer{
+  padding:6px 12px;
+  border-radius:999px;
+  background:rgba(0,0,0,.5);
+  font-weight:800;
+  font-size:12px;
+}
+
+/* ================= SCENES ================= */
+.scene{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  padding:60px 16px 16px;
+  opacity:0;
+  transform:translateY(10px) scale(.98);
+  transition:.6s ease;
+}
+.scene.active{
+  opacity:1;
+  transform:none;
+}
+
+/* ================= CARDS ================= */
+.card{
+  width:100%;
+  border-radius:20px;
+  padding:16px;
+  background:#f5f5f7;
+  color:#111;
+}
+.title{font-weight:900;font-size:20px}
+.sub{font-size:12px;color:#555;margin-bottom:12px}
+.badge{
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:999px;
+  background:rgba(255,56,92,.15);
+  color:var(--pink);
+  font-weight:800;
+  font-size:12px;
+  margin-bottom:12px;
+}
+.label{font-size:11px;font-weight:800;margin:8px 0 4px;color:#444}
+.box{
+  background:#fff;
+  border-radius:12px;
+  padding:10px;
+  min-height:42px;
+  font-weight:800;
+  white-space:pre-line;
+}
+.caret{
+  display:inline-block;
+  width:6px;height:14px;
+  background:#333;
+  margin-left:4px;
+  animation:blink 1s infinite;
+}
+@keyframes blink{50%{opacity:0}}
+
+/* ================= SMS ================= */
+.sms{
+  background:#111;
+  border-radius:22px;
+  padding:14px;
+  width:100%;
+}
+.smsBubble{
+  background:#222;
+  border-radius:16px;
+  padding:12px;
+  font-size:13px;
+  white-space:pre-line;
+}
+.blue{
+  background:var(--blue);
+  color:#fff;
+  border-radius:16px;
+  padding:12px;
+  font-size:13px;
+  white-space:pre-line;
+  opacity:0;
+  transform:translateY(10px);
+  transition:.5s ease;
+}
+.blue.show{opacity:1;transform:none}
+.delivered{
+  font-size:11px;
+  color:rgba(255,255,255,.5);
+  margin-top:6px;
+  opacity:0;
+  transition:.4s;
+}
+.delivered.show{opacity:1}
+
+/* ================= OFFERS ================= */
+.offers{display:grid;gap:12px;width:100%}
+.offer{
+  background:#fff;
+  color:#111;
+  border-radius:16px;
+  padding:12px;
+  font-size:13px;
+  opacity:0;
+  transform:translateY(10px);
+  transition:.5s ease;
+}
+.offer.show{opacity:1;transform:none}
+.reply{margin-top:6px;font-weight:900}
+
+/* ================= CAPTION ================= */
+.caption{
+  position:absolute;
+  right:12px;
+  top:55%;
+  width:160px;
+  font-weight:900;
+  line-height:1.1;
+  opacity:0;
+  transition:.6s;
+}
+.caption.show{opacity:1}
+.caption small{
+  display:block;
+  margin-top:6px;
+  font-size:11px;
+  font-weight:700;
+  color:rgba(255,255,255,.7)
+}
+</style>
+</head>
+
+<body>
+<div id="app">
+  <div class="stage">
+    <div class="phone">
+
+      <!-- HUD -->
+      <div class="hud">
+        <div class="brand"><span class="dot"></span> JobBid™</div>
+        <div class="timer">{{ timer }}</div>
+      </div>
+
+      <!-- CAPTION -->
+      <div class="caption" :class="{show:caption}">
+      </div>
+
+      <!-- SCENE 1 -->
+      <section class="scene" :class="{active:scene===1}">
+        <div class="card">
+          <div class="title">JobBid™</div>
+          <div class="sub">Text what you need. Local providers bid.</div>
+          <div class="badge">All through SMS</div>
+
+          <div class="label">What do you need?</div>
+          <div class="box">{{ typed.need }}<span v-if="caret==='need'" class="caret"></span></div>
+
+          <div class="label">City</div>
+          <div class="box">{{ typed.city }}<span v-if="caret==='city'" class="caret"></span></div>
+
+          <div class="label">When?</div>
+          <div class="box">{{ typed.when }}<span v-if="caret==='when'" class="caret"></span></div>
+        </div>
+      </section>
+
+      <!-- SCENE 2 -->
+      <section class="scene" :class="{active:scene===2}">
+        <div class="sms">
+          <div class="smsBubble">{{ compose }}</div>
+        </div>
+      </section>
+
+      <!-- SCENE 3 -->
+      <section class="scene" :class="{active:scene===3}">
+        <div class="sms">
+          <div class="blue" :class="{show:blue}">{{ compose }}</div>
+          <div class="delivered" :class="{show:delivered}">Delivered</div>
+        </div>
+      </section>
+
+      <!-- SCENE 4 -->
+      <section class="scene" :class="{active:scene===4}">
+        <div class="offers">
+          <div class="offer" v-for="o in offers" :class="{show:o.show}">
+            <b>Price:</b> {{ o.price }}<br>
+            <div v-for="d in o.details">{{ d }}</div>
+            <div class="reply">{{ o.cta }}</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const { createApp, ref, reactive, onMounted } = Vue;
+
+createApp({
+  setup(){
+    /* ===== CONFIG ===== */
+    const REQUEST={
+      need:"Ramo buchon for my girl\nUnder $150\nNew year ramo",
+      city:"Reno NV",
+      when:"Dec 31st before 5pm"
+    };
+
+    const offers=reactive([
+      {price:"$145",details:["Includes ribbon + card","Delivered before 5pm"],cta:"Reply 2 🌹",show:false},
+{price:"$145",details:["Includes ribbon + card","Delivered before 5pm"],cta:"Reply 3 🌹",show:false},
+      {price:"$120",details:["Pickup or delivery","Ready before 5pm"],cta:"Reply 4 ✨",show:false}
+    ]);
+
+    /* ===== STATE ===== */
+    const scene=ref(1);
+    const caret=ref("need");
+    const typed=reactive({need:"",city:"",when:""});
+    const compose=ref("");
+    const blue=ref(false);
+    const delivered=ref(false);
+    const caption=ref(false);
+    const timer=ref("00:00");
+    let start=0;
+
+    /* ===== HELPERS ===== */
+    function format(){
+      return `New JobBid request\n\nRequest:\n${REQUEST.need}\n\nCity:\n${REQUEST.city}\n\nWhen:\n${REQUEST.when}`;
+    }
+
+    function type(key,text,spd,next){
+      let i=0;
+      const tick=()=>{typed[key]=text.slice(0,i++);if(i<=text.length)setTimeout(tick,spd);else next&&next();}
+      tick();
+    }
+
+    function clock(){
+      const t=Math.floor((performance.now()-start)/1000);
+      timer.value=`${String(Math.floor(t/60)).padStart(2,"0")}:${String(t%60).padStart(2,"0")}`;
+      requestAnimationFrame(clock);
+    }
+
+    /* ===== TIMELINE ===== */
+    onMounted(()=>{
+      start=performance.now();
+      clock();
+
+      type("need",REQUEST.need,24,()=>{
+        caret.value="city";
+        type("city",REQUEST.city,28,()=>{
+          caret.value="when";
+          type("when",REQUEST.when,28,()=>{
+            caret.value="";
+            scene.value=2;
+            compose.value=format();
+          });
+        });
+      });
+
+      setTimeout(()=>{scene.value=3;blue.value=true},4000);
+      setTimeout(()=>delivered.value=true,4700);
+
+      setTimeout(()=>{
+        scene.value=4;
+        caption.value=true;
+        offers.forEach((o,i)=>setTimeout(()=>o.show=true,i*400));
+      },6000);
+    });
+
+    return{scene,typed,caret,compose,blue,delivered,caption,offers,timer};
+  }
+}).mount("#app");
+</script>
+</body>
+</html>

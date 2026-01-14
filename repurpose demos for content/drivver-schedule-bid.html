@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Driver Schedule – Bid </title>
+
+<style>
+  :root {
+    --accent: #f97316;
+    --accent-soft: #ffedd5;
+    --ink: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --bg: #f9fafb;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    background: var(--bg);
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 520px;
+    background: #fff;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 30px rgba(15,23,42,.10);
+    padding: 18px 18px 20px;
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header h1 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    color: var(--ink);
+    font-weight: 700;
+  }
+  header p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .week-label {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Day row */
+  .days-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .day-pill {
+    min-width: 60px;
+    padding: 6px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    text-align: center;
+    cursor: pointer;
+    background: #f9fafb;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .day-pill span {
+    display: block;
+  }
+  .day-pill .day-short {
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 13px;
+  }
+  .day-pill.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .day-pill.active .day-short {
+    color: var(--accent);
+  }
+
+  .schedule-wrap {
+    margin-top: 10px;
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .day-section-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 6px 0 8px;
+    color: var(--ink);
+  }
+
+  .rides-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .ride-card {
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: #f9fafb;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.06);
+  }
+
+  .ride-row-1 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ride-main {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ride-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+  }
+
+  .ride-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .ride-time {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .ride-row-2 {
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .chip {
+    display: inline-flex;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+
+  .chip-money {
+    background: #ecfdf3;
+    color: #15803d;
+  }
+
+  /* MODAL OVERLAY */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 50;
+  }
+
+  .overlay-inner {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .modal-card {
+    width: 100%;
+    background: #fff;
+    border-radius: 18px;
+    padding: 16px 16px 14px;
+    box-shadow: 0 18px 40px rgba(15,23,42,0.35);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .modal-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .modal-row {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--ink);
+  }
+
+  .modal-row span {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .modal-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 11px;
+  }
+
+  .modal-tag {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #f3f4f6;
+    color: #4b5563;
+  }
+
+  .modal-bid-button {
+    margin-top: 12px;
+    width: 100%;
+    border-radius: 999px;
+    border: none;
+    background: #ef4444;
+    color: #fff;
+    padding: 11px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(239,68,68,0.4);
+  }
+
+  .modal-bid-button:active {
+    transform: translateY(1px);
+  }
+
+  .bid-options {
+    margin-top: 10px;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .price-option {
+    width: 100%;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #f9fafb;
+    padding: 9px 12px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .price-option span {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+    display: block;
+    margin-top: 2px;
+  }
+
+  .price-option.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .custom-bid-row {
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .custom-bid-input {
+    flex: 1;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    padding: 8px 11px;
+    font-size: 13px;
+  }
+
+  .send-arrow {
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bid-status {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* Bottom X */
+  .modal-close-bottom {
+    margin-top: 10px;
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    border: none;
+    background: #111827;
+    color: #f9fafb;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(15,23,42,0.5);
+  }
+
+  .modal-close-bottom:active {
+    transform: translateY(1px);
+  }
+
+.chip-money,
+#modalPay {
+  display: none !important;
+}
+
+</style>
+</head>
+
+<body>
+<div class="shell">
+  <header>
+    <h1>Pick Your Schedule</h1>
+    <p>This week. Tap a request to place a bid.</p>
+  </header>
+
+  <div class="week-label">Week of Dec 9 – Dec 15</div>
+
+  <div class="days-row" id="daysRow">
+    <!-- Day pills injected by JS -->
+  </div>
+
+  <div class="schedule-wrap">
+    <div id="dayTitle" class="day-section-title"></div>
+    <div id="ridesList" class="rides-list"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="overlay-inner">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="modalTitle"></div>
+          <div class="modal-sub" id="modalSub"></div>
+        </div>
+        <div class="chip chip-money" id="modalPay"></div>
+      </div>
+
+      <div class="modal-row">
+        <span>Pickup:</span>
+        <div id="modalPickup"></div>
+      </div>
+      <div class="modal-row">
+        <span>Dropoff:</span>
+        <div id="modalDropoff"></div>
+      </div>
+      <div class="modal-row">
+        <span>Details:</span>
+        <div id="modalDetails"></div>
+      </div>
+
+      <div class="modal-tags" id="modalTags"></div>
+
+      <button class="modal-bid-button" id="modalBidBtn">BID ON THIS RIDE</button>
+
+      <div class="bid-options" id="bidOptions">
+        <button class="price-option" data-price-index="0">
+          $<span class="price-main" data-role="price-main-0">0</span>
+          <span>Quick, lower bid to win it fast</span>
+        </button>
+        <button class="price-option" data-price-index="1">
+          $<span class="price-main" data-role="price-main-1">0</span>
+          <span>Standard bid (most drivers pick this)</span>
+        </button>
+        <button class="price-option" data-price-index="2">
+          $<span class="price-main" data-role="price-main-2">0</span>
+          <span>Higher bid (aim for bigger payout)</span>
+        </button>
+
+        <div class="custom-bid-row">
+          <input id="customBidInput" class="custom-bid-input" type="text" placeholder="Or type your own price (e.g. $21)" />
+          <button class="send-arrow" id="sendArrow">➜</button>
+        </div>
+
+        <div class="bid-status" id="bidStatus">Pick one above or type your own, then tap the arrow.</div>
+      </div>
+    </div>
+
+    <button class="modal-close-bottom" id="modalCloseBottom">✕</button>
+  </div>
+</div>
+
+<script>
+const SCHEDULE = [
+  {
+    dayShort: "Mon",
+    dayLong: "Monday",
+    rides: [
+      {
+        icon: "🚕",
+        title: "Airport Run – T3",
+        time: "8:30 AM",
+        distance: "12.4 mi",
+        payRange: "$18–$22",
+        pickup: "Downtown",
+        dropoff: "Airport Terminal 3",
+        details: "1 rider, 1 suitcase, wants on-time and no drama.",
+        tags: ["Morning", "Airport", "Easy bags"]
+      },
+      {
+        icon: "🛍",
+        title: "Grocery Dropoff",
+        time: "3:10 PM",
+        distance: "5.2 mi",
+        payRange: "$9–$12",
+        pickup: "Trader Joe’s",
+        dropoff: "River District",
+        details: "No riders, just grocery bags to the door.",
+        tags: ["Groceries", "No rider", "Quick run"]
+      }
+    ]
+  },
+  {
+    dayShort: "Tue",
+    dayLong: "Tuesday",
+    rides: [
+      {
+        icon: "🏢",
+        title: "Work Commute",
+        time: "7:15 AM",
+        distance: "7.4 mi",
+        payRange: "$11–$14",
+        pickup: "Suburbs",
+        dropoff: "Financial District",
+        details: "Regular office commute. Likes quiet + coffee stops if quick.",
+        tags: ["Weekday", "Commute"]
+      },
+      {
+        icon: "📦",
+        title: "Package Drop",
+        time: "1:20 PM",
+        distance: "3.1 mi",
+        payRange: "$7–$10",
+        pickup: "Local warehouse",
+        dropoff: "Residential area",
+        details: "Small boxes, easy curbside drop.",
+        tags: ["Package", "Short trip"]
+      },
+      {
+        icon: "🩺",
+        title: "Clinic Appointment Ride",
+        time: "5:30 PM",
+        distance: "9.2 mi",
+        payRange: "$14–$18",
+        pickup: "Apartment complex",
+        dropoff: "Medical center",
+        details: "Wants help with drop-off near entrance.",
+        tags: ["Appointment", "Helpful driver"]
+      }
+    ]
+  },
+  {
+    dayShort: "Wed",
+    dayLong: "Wednesday",
+    rides: [
+      {
+        icon: "🍔",
+        title: "Lunch Delivery Run",
+        time: "12:05 PM",
+        distance: "4.0 mi",
+        payRange: "$8–$11",
+        pickup: "Burger spot",
+        dropoff: "Office park",
+        details: "Stacked order for one building, multiple floors.",
+        tags: ["Midday", "Food", "Multiple stops"]
+      }
+    ]
+  },
+  {
+    dayShort: "Thu",
+    dayLong: "Thursday",
+    rides: [
+      {
+        icon: "🎓",
+        title: "Campus Ride",
+        time: "8:50 AM",
+        distance: "5.3 mi",
+        payRange: "$9–$12",
+        pickup: "Student housing",
+        dropoff: "Main campus",
+        details: "Student worries about being late, prefers quick route.",
+        tags: ["Campus", "Morning"]
+      },
+      {
+        icon: "🛒",
+        title: "Costco Run",
+        time: "4:10 PM",
+        distance: "10.3 mi",
+        payRange: "$15–$19",
+        pickup: "Costco parking",
+        dropoff: "Residential",
+        details: "Trunk full of bulk items, may need small help carrying.",
+        tags: ["Groceries", "Trunk space"]
+      },
+      {
+        icon: "🍣",
+        title: "Dinner Date Ride",
+        time: "7:45 PM",
+        distance: "6.1 mi",
+        payRange: "$10–$14",
+        pickup: "Apartment",
+        dropoff: "Downtown sushi spot",
+        details: "2 riders, prefers clean car + music.",
+        tags: ["Evening", "Nice tip potential"]
+      }
+    ]
+  },
+  {
+    dayShort: "Fri",
+    dayLong: "Friday",
+    rides: [
+      {
+        icon: "🕺",
+        title: "Night Out Pickup",
+        time: "9:20 PM",
+        distance: "4.5 mi",
+        payRange: "$13–$17",
+        pickup: "Bar strip",
+        dropoff: "Suburbs",
+        details: "2–3 riders, likely higher tip late night.",
+        tags: ["Night", "Group", "Tip chance"]
+      },
+      {
+        icon: "🚕",
+        title: "Late Airport Run",
+        time: "11:10 PM",
+        distance: "14.2 mi",
+        payRange: "$22–$30",
+        pickup: "City Center",
+        dropoff: "Airport T1",
+        details: "Red-eye flight, needs reliable on-time pickup.",
+        tags: ["Airport", "High pay"]
+      },
+      {
+        icon: "🍕",
+        title: "Stacked Food Orders",
+        time: "7:30 PM",
+        distance: "6.9 mi",
+        payRange: "$12–$16",
+        pickup: "Popular pizza spot",
+        dropoff: "3 nearby houses",
+        details: "3 drops in same neighborhood.",
+        tags: ["Food", "Stacked", "Busy night"]
+      },
+      {
+        icon: "🎉",
+        title: "Pre-game Ride",
+        time: "6:15 PM",
+        distance: "3.8 mi",
+        payRange: "$9–$13",
+        pickup: "Student housing",
+        dropoff: "Stadium",
+        details: "Group heading to game, fun energy.",
+        tags: ["Game", "Group"]
+      },
+      {
+        icon: "📦",
+        title: "Late Package Run",
+        time: "5:10 PM",
+        distance: "8.4 mi",
+        payRange: "$13–$16",
+        pickup: "Retail hub",
+        dropoff: "Townhomes",
+        details: "Evening deliveries before cutoff.",
+        tags: ["Evening", "Packages"]
+      }
+    ]
+  },
+  {
+    dayShort: "Sat",
+    dayLong: "Saturday",
+    rides: [
+      {
+        icon: "🛍",
+        title: "Mall Run",
+        time: "11:05 AM",
+        distance: "7.2 mi",
+        payRange: "$11–$15",
+        pickup: "Suburbs",
+        dropoff: "Main mall",
+        details: "Shopping trip drop-off.",
+        tags: ["Weekend", "Mall"]
+      },
+      {
+        icon: "🍼",
+        title: "Family Store Run",
+        time: "1:40 PM",
+        distance: "5.9 mi",
+        payRange: "$10–$14",
+        pickup: "Apartment",
+        dropoff: "Target",
+        details: "Parent + kid, stroller in trunk.",
+        tags: ["Family", "Grocery"]
+      },
+      {
+        icon: "🌅",
+        title: "Sunset Beach Ride",
+        time: "6:20 PM",
+        distance: "10.8 mi",
+        payRange: "$16–$22",
+        pickup: "City",
+        dropoff: "Beach overlook",
+        details: "Couple wants scenic route.",
+        tags: ["Scenic", "Sunset"]
+      },
+      {
+        icon: "🎤",
+        title: "Concert Dropoff",
+        time: "7:50 PM",
+        distance: "8.0 mi",
+        payRange: "$14–$19",
+        pickup: "Suburban house",
+        dropoff: "Arena",
+        details: "Group headed to show, busy traffic expected.",
+        tags: ["Concert", "Traffic"]
+      },
+      {
+        icon: "🌙",
+        title: "Bar Close Run",
+        time: "1:10 AM",
+        distance: "6.4 mi",
+        payRange: "$18–$24",
+        pickup: "Downtown bars",
+        dropoff: "Suburbs",
+        details: "Late-night ride with good tip potential.",
+        tags: ["Very late", "High pay"]
+      },
+      {
+        icon: "🍔",
+        title: "Late Food & Friends",
+        time: "11:45 PM",
+        distance: "4.7 mi",
+        payRange: "$12–$16",
+        pickup: "Drive-thru",
+        dropoff: "Friends’ place",
+        details: "Food + friends, casual vibe.",
+        tags: ["Late", "Food & friends"]
+      }
+    ]
+  },
+  {
+    dayShort: "Sun",
+    dayLong: "Sunday",
+    rides: [
+      {
+        icon: "⛪️",
+        title: "Morning Service Ride",
+        time: "9:10 AM",
+        distance: "4.0 mi",
+        payRange: "$8–$11",
+        pickup: "Apartment",
+        dropoff: "Local church",
+        details: "Elderly rider, appreciates help and patience.",
+        tags: ["Morning", "Gentle ride"]
+      },
+      {
+        icon: "🍳",
+        title: "Brunch Pickup",
+        time: "12:20 PM",
+        distance: "3.6 mi",
+        payRange: "$9–$12",
+        pickup: "Brunch spot",
+        dropoff: "Loft",
+        details: "2–3 riders after brunch, chill mood.",
+        tags: ["Brunch", "Weekend"]
+      },
+      {
+        icon: "🧳",
+        title: "Sunday Airport Run",
+        time: "3:45 PM",
+        distance: "13.0 mi",
+        payRange: "$19–$24",
+        pickup: "Townhomes",
+        dropoff: "Airport T2",
+        details: "Family going home, a few bags.",
+        tags: ["Airport", "Weekend"]
+      },
+      {
+        icon: "🍿",
+        title: "Movie Night Ride",
+        time: "7:15 PM",
+        distance: "5.1 mi",
+        payRange: "$10–$13",
+        pickup: "Apartment",
+        dropoff: "Cinema",
+        details: "Casual evening trip.",
+        tags: ["Evening", "Chill"]
+      }
+    ]
+  }
+];
+
+const daysRow = document.getElementById("daysRow");
+const dayTitle = document.getElementById("dayTitle");
+const ridesList = document.getElementById("ridesList");
+
+let currentDayIndex = 0;
+let selectedRide = null;
+
+// Render day pills
+SCHEDULE.forEach((day, index) => {
+  const pill = document.createElement("button");
+  pill.className = "day-pill" + (index === 0 ? " active" : "");
+  pill.dataset.index = index;
+  pill.innerHTML = `
+    <span class="day-short">${day.dayShort}</span>
+    <span class="day-long">${day.dayLong}</span>
+  `;
+  pill.addEventListener("click", () => {
+    setActiveDay(index);
+  });
+  daysRow.appendChild(pill);
+});
+
+function setActiveDay(index) {
+  currentDayIndex = index;
+  document.querySelectorAll(".day-pill").forEach(p => p.classList.remove("active"));
+  const active = document.querySelector(`.day-pill[data-index="${index}"]`);
+  if (active) active.classList.add("active");
+  renderDay(index);
+}
+
+function renderDay(index) {
+  const dayData = SCHEDULE[index];
+  if (!dayData) return;
+
+  dayTitle.textContent = dayData.dayLong + " requests";
+  ridesList.innerHTML = "";
+
+  dayData.rides.forEach((ride, rIndex) => {
+    const card = document.createElement("div");
+    card.className = "ride-card";
+    card.dataset.rideIndex = rIndex;
+    card.innerHTML = `
+      <div class="ride-row-1">
+        <div class="ride-main">
+          <div class="ride-icon">${ride.icon}</div>
+          <div>
+            <div class="ride-title">${ride.title}</div>
+            <div class="ride-time">${ride.time}</div>
+          </div>
+        </div>
+        <div class="chip-money">${ride.payRange}</div>
+      </div>
+      <div class="ride-row-2">
+        <span>${ride.distance}</span>
+        <span>·</span>
+        <span>${dayData.dayLong}</span>
+      </div>
+    `;
+    card.addEventListener("click", () => {
+      openModal(dayData, ride);
+    });
+    ridesList.appendChild(card);
+  });
+}
+
+// MODAL LOGIC
+const overlay = document.getElementById("overlay");
+const modalTitle = document.getElementById("modalTitle");
+const modalSub = document.getElementById("modalSub");
+const modalPay = document.getElementById("modalPay");
+const modalPickup = document.getElementById("modalPickup");
+const modalDropoff = document.getElementById("modalDropoff");
+const modalDetails = document.getElementById("modalDetails");
+const modalTags = document.getElementById("modalTags");
+
+const modalBidBtn = document.getElementById("modalBidBtn");
+const bidOptions = document.getElementById("bidOptions");
+const priceMains = document.querySelectorAll(".price-main");
+const priceButtons = document.querySelectorAll(".price-option");
+const customBidInput = document.getElementById("customBidInput");
+const sendArrow = document.getElementById("sendArrow");
+const bidStatus = document.getElementById("bidStatus");
+const modalCloseBottom = document.getElementById("modalCloseBottom");
+
+function openModal(day, ride) {
+  selectedRide = ride;
+  overlay.style.display = "flex";
+
+  modalTitle.textContent = ride.title;
+  modalSub.textContent = `${day.dayLong} · ${ride.time} · ${ride.distance}`;
+  modalPay.textContent = ride.payRange;
+  modalPickup.textContent = ride.pickup;
+  modalDropoff.textContent = ride.dropoff;
+  modalDetails.textContent = ride.details;
+
+  modalTags.innerHTML = "";
+  ride.tags.forEach(t => {
+    const chip = document.createElement("div");
+    chip.className = "modal-tag";
+    chip.textContent = t;
+    modalTags.appendChild(chip);
+  });
+
+  // Setup default suggested prices based on payRange
+  const range = ride.payRange.replace("$", "").split("–");
+  let low = 10, high = 20;
+  if (range.length === 2) {
+    low = parseInt(range[0], 10) || 10;
+    high = parseInt(range[1], 10) || 20;
+  }
+  const mid = Math.round((low + high) / 2);
+  const belowMid = Math.max(low - 2, low);
+  const aboveMid = high + 2;
+
+  const suggestions = [belowMid, mid, aboveMid];
+
+  priceMains.forEach((el, idx) => {
+    el.textContent = suggestions[idx];
+  });
+
+  priceButtons.forEach(btn => btn.classList.remove("selected"));
+  customBidInput.value = "";
+  bidStatus.textContent = "Pick one above or type your own, then tap the arrow.";
+  bidStatus.style.color = "#6b7280";
+
+  bidOptions.style.display = "none";
+}
+
+function closeModal() {
+  overlay.style.display = "none";
+}
+
+// Show bid options when pressing main BID button
+modalBidBtn.addEventListener("click", () => {
+  bidOptions.style.display = "flex";
+});
+
+// Select a suggested price
+priceButtons.forEach(btn => {
+  btn.addEventListener("click", () => {
+    priceButtons.forEach(b => b.classList.remove("selected"));
+    btn.classList.add("selected");
+
+    const priceIndex = parseInt(btn.dataset.priceIndex, 10);
+    const selectedPrice = priceMains[priceIndex].textContent;
+    customBidInput.value = `$${selectedPrice}`;
+    bidStatus.textContent = `Using suggested bid: $${selectedPrice}. Tap the arrow to send.`;
+    bidStatus.style.color = "#4b5563";
+  });
+});
+
+// "Send" bid (for demo we just show visual feedback)
+sendArrow.addEventListener("click", () => {
+  const val = customBidInput.value.trim();
+  if (!val) {
+    bidStatus.textContent = "Type a price or pick one of the suggested bids above.";
+    bidStatus.style.color = "#b91c1c";
+    return;
+  }
+  bidStatus.textContent = `Bid sent: ${val} (demo).`;
+  bidStatus.style.color = "#15803d";
+});
+
+// Bottom X closes modal
+modalCloseBottom.addEventListener("click", closeModal);
+
+// Initial render
+setActiveDay(0);
+</script>
+</body>
+</html>

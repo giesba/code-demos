@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>JobBid Rides – Demo</title>
+
+<style>
+  :root {
+    --accent: #3b82f6;
+    --accent-soft: #dbeafe;
+    --accent-strong: #1d4ed8;
+    --ink: #0f172a;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --card: #ffffff;
+    --bg: #e5e7eb;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    background: radial-gradient(circle at top, #eff6ff 0, #e5e7eb 50%, #d4d4d4 100%);
+    display: flex;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 420px;
+    background: #f9fafb;
+    border-radius: 24px;
+    box-shadow: 0 18px 40px rgba(15,23,42,0.25);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 88vh;
+  }
+
+  header {
+    padding: 14px 18px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 {
+    margin: 0 0 2px;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  header p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  main {
+    padding: 12px 16px 80px;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .hidden { display: none; }
+
+  /* bottom nav */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    border-top: 1px solid var(--border);
+    background: rgba(249,250,251,0.96);
+    backdrop-filter: blur(10px);
+    display: flex;
+  }
+  .nav-item {
+    flex: 1;
+    padding: 8px 0 6px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .nav-icon {
+    display: block;
+    font-size: 18px;
+    margin-bottom: 2px;
+  }
+  .nav-item.active {
+    color: var(--accent-strong);
+    font-weight: 600;
+  }
+  .nav-item.active .nav-icon {
+    transform: translateY(-1px);
+  }
+
+  /* generic chips / tags */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    background: #e5e7eb;
+    color: #374151;
+  }
+
+  /* ========= CUSTOMER TAB ========= */
+
+  .map-card {
+    border-radius: 22px;
+    overflow: hidden;
+    background: var(--card);
+    box-shadow: 0 14px 32px rgba(15,23,42,0.16);
+  }
+
+  .top-map {
+    height: 170px;
+    position: relative;
+    background: radial-gradient(circle at 10% 10%, #eff6ff 0, #dbeafe 35%, #e5e7eb 70%, #cbd5f5 100%);
+  }
+
+  .top-map::before,
+  .top-map::after {
+    content: "";
+    position: absolute;
+    background: rgba(255,255,255,0.7);
+    border-radius: 999px;
+    box-shadow: 0 0 0 2px rgba(148,163,184,0.3);
+  }
+  .top-map::before {
+    width: 190%;
+    height: 32px;
+    left: -20%;
+    top: 30%;
+  }
+  .top-map::after {
+    width: 190%;
+    height: 32px;
+    left: -20%;
+    top: 70%;
+  }
+
+  .route-line-main {
+    position: absolute;
+    width: 190%;
+    height: 84px;
+    left: -25%;
+    top: 40%;
+    background: #ffffff;
+    border-radius: 999px;
+    border: 6px solid var(--accent);
+    box-shadow: 0 0 0 4px rgba(59,130,246,0.3);
+    transform: rotate(-22deg);
+  }
+
+  .map-start,
+  .map-end,
+  .map-car {
+    position: absolute;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.3);
+  }
+  .map-start,
+  .map-end {
+    width: 18px;
+    height: 18px;
+    background: #fff;
+    border: 3px solid var(--accent);
+  }
+  .map-start { left: 12%; top: 66%; }
+  .map-end   { right: 12%; top: 26%; }
+
+  .map-car {
+    width: 18px;
+    height: 18px;
+    background: var(--accent);
+    border-radius: 6px;
+    border: 3px solid #fff;
+    left: 52%;
+    top: 44%;
+    transform: rotate(-8deg);
+  }
+
+  .map-distance-pill {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(15,23,42,0.96);
+    color: #f9fafb;
+  }
+
+  .ride-form {
+    padding: 14px 16px 16px;
+  }
+
+  .input-row {
+    background: #f3f4f6;
+    border-radius: 999px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    margin-right: 8px;
+  }
+  .dot.pickup { background: #22c55e; }
+  .dot.drop { background: #ef4444; }
+
+  .label-small {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .primary-btn {
+    width: 100%;
+    border-radius: 999px;
+    border: none;
+    padding: 10px 0;
+    margin-top: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    background: var(--accent-strong);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.45);
+  }
+
+  /* Searching + bids */
+  .searching-box {
+    margin-top: 16px;
+    border-radius: 18px;
+    padding: 12px 14px;
+    background: #111827;
+    color: #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .spinner {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    border: 2px solid rgba(249,250,251,0.2);
+    border-top-color: #f9fafb;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .bids-list {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .bid-card {
+    border-radius: 14px;
+    padding: 10px 11px;
+    background: #fff;
+    border: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+  .driver-main { font-weight: 600; color: var(--ink); }
+  .driver-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .price { font-size: 16px; font-weight: 700; color: var(--accent-strong); }
+
+  .bid-actions {
+    display: flex;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .btn-ghost, .btn-solid {
+    border-radius: 999px;
+    font-size: 11px;
+    padding: 4px 9px;
+    cursor: pointer;
+    border: none;
+  }
+  .btn-ghost {
+    background: #f3f4f6;
+    color: #374151;
+  }
+  .btn-solid {
+    background: #22c55e;
+    color: #fff;
+  }
+
+  .timer-text {
+    font-size: 12px;
+    color: #facc15;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  /* ========= DRIVER TAB ========= */
+
+  .driver-header-card {
+    border-radius: 16px;
+    padding: 10px 12px;
+    background: linear-gradient(135deg, #eff6ff, #e0f2fe);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .online-toggle {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: #22c55e;
+    color: #ecfdf5;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .dot-online {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #bbf7d0;
+    margin-right: 5px;
+  }
+
+  .driver-stat {
+    font-size: 12px;
+    color: var(--ink);
+  }
+  .driver-stat strong { font-size: 14px; }
+
+  .job-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .job-row {
+    border-radius: 16px;
+    padding: 10px 11px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 6px rgba(15,23,42,0.08);
+    position: relative;
+  }
+
+  .job-route {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .job-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .job-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 6px;
+    font-size: 12px;
+  }
+
+  .job-badge {
+    font-size: 11px;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    margin-right: 4px;
+  }
+
+  .job-pay {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-strong);
+  }
+
+  .job-bid-btn {
+    margin-top: 8px;
+    width: 100%;
+    border-radius: 999px;
+    border: none;
+    padding: 7px 0;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--accent-strong);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  /* inline bid sheet */
+  .inline-bid-sheet {
+    margin-top: 8px;
+    border-radius: 12px;
+    padding: 8px 9px;
+    background: #f9fafb;
+    border: 1px dashed var(--border);
+    display: none;
+  }
+  .inline-title {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .inline-options {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .inline-option {
+    flex: 1;
+    padding: 6px 0;
+    text-align: center;
+    border-radius: 12px;
+    background: #e5e7eb;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .inline-option.selected {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+  }
+  .inline-input-row {
+    display: flex;
+    gap: 6px;
+  }
+  .inline-input-row input {
+    flex: 1;
+    padding: 7px 8px;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    font-size: 12px;
+  }
+  .inline-submit {
+    padding: 7px 10px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent-strong);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* ========= SCHEDULE TAB ========= */
+
+  .schedule-card {
+    border-radius: 18px;
+    background: #ffffff;
+    padding: 12px 14px 14px;
+    box-shadow: 0 8px 20px rgba(15,23,42,0.12);
+  }
+
+  .week-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .day-pill {
+    flex: 1;
+    margin: 0 2px;
+    padding: 5px 0;
+    text-align: center;
+    border-radius: 999px;
+    font-size: 11px;
+    color: var(--muted);
+    background: #f3f4f6;
+    cursor: pointer;
+  }
+  .day-pill.active {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-weight: 600;
+  }
+
+  .slots-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 6px;
+  }
+  .slot {
+    border-radius: 12px;
+    padding: 10px 6px;
+    text-align: center;
+    font-size: 12px;
+    background: #f3f4f6;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .slot.active {
+    background: #dcfce7;
+    color: #166534;
+    font-weight: 600;
+  }
+
+  .schedule-footer {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .big-number {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--accent-strong);
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <h1>RideBid™️</h1>
+    <p></p>
+  </header>
+
+  <main>
+    <!-- CUSTOMER TAB -->
+    <section id="tab-customer">
+      <div class="map-card">
+      
+
+        <div class="ride-form">
+          <div class="label-small">Pickup</div>
+          <div class="input-row">
+            <div class="dot pickup"></div>
+            <div>Campus North Gate</div>
+          </div>
+
+          <div class="label-small" style="margin-top:6px;">Dropoff</div>
+          <div class="input-row">
+            <div class="dot drop"></div>
+            <div>Off-campus Housing · Building C</div>
+          </div>
+
+          <button id="requestBtn" class="primary-btn">Request ride & start bids</button>
+
+          <div id="searchingBox" class="searching-box hidden">
+            <div>
+              <div>8 drivers nearby…</div>
+              <div id="timerText" class="timer-text"></div>
+            </div>
+            <div class="spinner"></div>
+          </div>
+
+          <div id="bidsList" class="bids-list hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DRIVER TAB -->
+    <section id="tab-driver" class="hidden">
+      <div class="driver-header-card">
+        <div>
+          <div class="driver-stat">Today</div>
+          <div class="driver-stat"><strong>$148.20</strong> · 6 rides</div>
+        </div>
+        <div id="onlineToggle" class="online-toggle">
+          <div class="dot-online"></div>
+          <span id="onlineText">Online</span>
+        </div>
+      </div>
+
+      <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">
+        Jobs near you (within ~6 miles)
+      </div>
+
+      <div id="driverJobList" class="job-list"></div>
+    </section>
+
+    <!-- SCHEDULE TAB -->
+    <section id="tab-schedule" class="hidden">
+      <div class="schedule-card">
+        <div style="font-size:14px;font-weight:600;margin-bottom:6px;color:var(--ink);">
+          Set your weekly hours
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+          Tap the blocks when you’d like to be available for rides. We’ll match you with jobs in those windows.
+        </div>
+
+        <div id="weekRow" class="week-row"></div>
+
+        <div class="slots-grid" id="slotsGrid">
+          <div class="slot" data-slot="morning">Morning<br><span style="font-size:10px;color:#9ca3af;">6–11am</span></div>
+          <div class="slot" data-slot="afternoon">Afternoon<br><span style="font-size:10px;color:#9ca3af;">11–5pm</span></div>
+          <div class="slot" data-slot="evening">Evening<br><span style="font-size:10px;color:#9ca3af;">5–11pm</span></div>
+        </div>
+
+        <div class="schedule-footer">
+          <div style="margin-top:10px;">
+            Potential rides this week: <span id="ridesCount" class="big-number">0</span>
+          </div>
+          <div style="margin-top:4px;">
+            (For the demo, this number just grows as you tap more blocks.) 
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- bottom nav -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" data-tab="customer">
+      <span class="nav-icon">🧍‍♀️</span>
+      Customer
+    </div>
+    <div class="nav-item" data-tab="driver">
+      <span class="nav-icon">🚗</span>
+      Driver
+    </div>
+    <div class="nav-item" data-tab="schedule">
+      <span class="nav-icon">📅</span>
+      Schedule
+    </div>
+  </nav>
+</div>
+
+<script>
+/* ====== TAB NAVIGATION ====== */
+const tabSections = {
+  customer: document.getElementById('tab-customer'),
+  driver: document.getElementById('tab-driver'),
+  schedule: document.getElementById('tab-schedule')
+};
+const navItems = document.querySelectorAll('.nav-item');
+
+function setTab(tab) {
+  Object.keys(tabSections).forEach(key => {
+    tabSections[key].classList.toggle('hidden', key !== tab);
+  });
+  navItems.forEach(item => {
+    item.classList.toggle('active', item.dataset.tab === tab);
+  });
+}
+
+navItems.forEach(item => {
+  item.addEventListener('click', () => setTab(item.dataset.tab));
+});
+
+/* ====== CUSTOMER: REQUEST → BIDS + TIMER ====== */
+
+const requestBtn = document.getElementById('requestBtn');
+const searchingBox = document.getElementById('searchingBox');
+const bidsList = document.getElementById('bidsList');
+const timerText = document.getElementById('timerText');
+
+const driverBids = [
+  { name: "Luis M.", car: "Silver Corolla", eta: "3 min", rating: "4.9", price: "$18" },
+  { name: "Camila R.", car: "White Mazda", eta: "5 min", rating: "5.0", price: "$20" },
+  { name: "Jorge P.", car: "Black Kia", eta: "6 min", rating: "4.8", price: "$16" }
+];
+
+let timerInterval = null;
+let timeLeft = 20;
+
+function startTimer() {
+  timeLeft = 20;
+  timerText.textContent = "";
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      timerText.textContent = "Time’s up — request would expire (demo).";
+    } else {
+      timerText.textContent = `Showing new bidders in ${timeLeft}s`;
+    }
+  }, 1000);
+}
+
+requestBtn.addEventListener('click', () => {
+  requestBtn.disabled = true;
+  searchingBox.classList.remove('hidden');
+  bidsList.classList.add('hidden');
+  bidsList.innerHTML = "";
+  startTimer();
+
+  // show bids after short delay for drama
+  setTimeout(() => {
+    bidsList.classList.remove('hidden');
+    driverBids.forEach((b, i) => {
+      const card = document.createElement('div');
+      card.className = 'bid-card';
+      card.innerHTML = `
+        <div>
+          <div class="driver-main">${b.name}</div>
+          <div class="driver-sub">${b.car} · ${b.rating} ★ · ${b.eta} away</div>
+          <div class="bid-actions">
+            <button class="btn-ghost">Decline</button>
+            <button class="btn-solid">Accept</button>
+          </div>
+        </div>
+        <div class="price">${b.price}</div>
+      `;
+      const [declineBtn, acceptBtn] = card.querySelectorAll('button');
+      declineBtn.addEventListener('click', () => {
+        card.style.opacity = 0.4;
+      });
+      acceptBtn.addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerText.textContent = "Bid accepted. Driver is on the way (demo).";
+        // highlight selected
+        bidsList.querySelectorAll('.bid-card').forEach(c => c.style.opacity = 0.3);
+        card.style.opacity = 1;
+        card.style.borderColor = '#22c55e';
+      });
+      bidsList.appendChild(card);
+    });
+  }, 900);
+});
+
+/* ====== DRIVER: JOB LIST + INLINE BIDS ====== */
+
+const driverJobs = [
+  {
+    route: "Downtown → Airport T3",
+    meta: "12.4 mi · 1 rider · 1 suitcase",
+    tag: "Airport",
+    payHint: "Suggested $22–$27",
+    prices: ["$20", "$23", "$26"]
+  },
+  {
+    route: "Old Town → University",
+    meta: "4.2 mi · 2 riders",
+    tag: "Campus",
+    payHint: "Suggested $9–$12",
+    prices: ["$8", "$10", "$12"]
+  },
+  {
+    route: "Mall → Suburbs (South)",
+    meta: "9.0 mi · 1 rider + 3 bags",
+    tag: "Shopping",
+    payHint: "Suggested $16–$20",
+    prices: ["$14", "$17", "$19"]
+  }
+];
+
+const driverJobList = document.getElementById('driverJobList');
+
+driverJobs.forEach(job => {
+  const row = document.createElement('div');
+  row.className = 'job-row';
+  row.innerHTML = `
+    <div class="job-route">${job.route}</div>
+    <div class="job-meta">${job.meta}</div>
+    <div class="job-info-row">
+      <div>
+        <span class="job-badge">${job.tag}</span>
+        <span style="font-size:11px;color:var(--muted);">${job.payHint}</span>
+      </div>
+      <div class="job-pay">⭐ 4.9</div>
+    </div>
+    <button class="job-bid-btn">Bid</button>
+    <div class="inline-bid-sheet">
+      <div class="inline-title">Tap a price or type your own:</div>
+      <div class="inline-options">
+        ${job.prices.map(p => `<div class="inline-option">${p}</div>`).join('')}
+      </div>
+      <div class="inline-input-row">
+        <input type="text" placeholder="Or custom price…" />
+        <button class="inline-submit">Send</button>
+      </div>
+    </div>
+  `;
+  driverJobList.appendChild(row);
+
+  const bidBtn = row.querySelector('.job-bid-btn');
+  const sheet = row.querySelector('.inline-bid-sheet');
+  const opts = row.querySelectorAll('.inline-option');
+  const input = row.querySelector('input');
+  const send = row.querySelector('.inline-submit');
+
+  bidBtn.addEventListener('click', () => {
+    sheet.style.display = sheet.style.display === 'block' ? 'none' : 'block';
+  });
+
+  opts.forEach(o => {
+    o.addEventListener('click', () => {
+      opts.forEach(x => x.classList.remove('selected'));
+      o.classList.add('selected');
+      input.value = o.textContent.trim();
+    });
+  });
+
+  send.addEventListener('click', () => {
+    const val = input.value.trim() || "(no price)";
+    // For demo: just change hint text
+    row.querySelector('.job-pay').textContent = "Bid sent: " + val;
+    sheet.style.display = 'none';
+  });
+});
+
+// Online toggle (visual only)
+const onlineToggle = document.getElementById('onlineToggle');
+const onlineText = document.getElementById('onlineText');
+let isOnline = true;
+onlineToggle.addEventListener('click', () => {
+  isOnline = !isOnline;
+  onlineText.textContent = isOnline ? "Online" : "Offline";
+  onlineToggle.style.background = isOnline ? "#22c55e" : "#9ca3af";
+});
+
+/* ====== SCHEDULE TAB ====== */
+
+const weekRow = document.getElementById('weekRow');
+const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+
+let activeDayIndex = 0;
+const availability = {}; // e.g. { "Mon": {morning:true,afternoon:false,evening:true} }
+
+days.forEach((d,i) => {
+  const pill = document.createElement('div');
+  pill.className = 'day-pill' + (i===0 ? ' active' : '');
+  pill.textContent = d;
+  pill.dataset.day = d;
+  weekRow.appendChild(pill);
+  pill.addEventListener('click', () => {
+    activeDayIndex = i;
+    document.querySelectorAll('.day-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    syncSlotsUI();
+  });
+});
+
+const slotsGrid = document.getElementById('slotsGrid');
+const ridesCount = document.getElementById('ridesCount');
+
+slotsGrid.querySelectorAll('.slot').forEach(slot => {
+  slot.addEventListener('click', () => {
+    const day = days[activeDayIndex];
+    const key = slot.dataset.slot;
+    availability[day] = availability[day] || {morning:false,afternoon:false,evening:false};
+    availability[day][key] = !availability[day][key];
+    slot.classList.toggle('active', availability[day][key]);
+    updateRidesCount();
+  });
+});
+
+function syncSlotsUI() {
+  const day = days[activeDayIndex];
+  const dayAvail = availability[day] || {morning:false,afternoon:false,evening:false};
+  slotsGrid.querySelectorAll('.slot').forEach(slot => {
+    slot.classList.toggle('active', !!dayAvail[slot.dataset.slot]);
+  });
+}
+
+function updateRidesCount() {
+  // demo math: each active slot = +4 potential rides
+  let count = 0;
+  Object.values(availability).forEach(av => {
+    Object.values(av).forEach(v => { if (v) count += 4; });
+  });
+  ridesCount.textContent = count;
+}
+</script>
+</body>
+</html>
